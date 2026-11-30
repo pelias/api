@@ -394,7 +394,7 @@ module.exports.tests.api_validation = (test, common) => {
     const result = schema.validate(config);
 
     t.equals(result.error.details.length, 1);
-    t.equals(result.error.details[0].message, '"api.requestRetries" must be larger than or equal to 0');
+    t.equals(result.error.details[0].message, '"api.requestRetries" must be greater than or equal to 0');
     t.end();
 
   });
@@ -556,7 +556,7 @@ module.exports.tests.api_validation = (test, common) => {
   const result = schema.validate(config);
 
   t.equals(result.error.details.length, 1);
-  t.equals(result.error.details[0].message, '"api.minSize" must be larger than or equal to 1');
+  t.equals(result.error.details[0].message, '"api.minSize" must be greater than or equal to 1');
   t.end();
 
 });
@@ -856,7 +856,7 @@ module.exports.tests.service_validation = (test, common) => {
       const result = schema.validate(config);
 
       t.equals(result.error.details.length, 1);
-      t.equals(result.error.details[0].message, `"api.services.${service}.timeout" must be larger than or equal to 0`);
+      t.equals(result.error.details[0].message, `"api.services.${service}.timeout" must be greater than or equal to 0`);
 
     });
 
@@ -943,7 +943,7 @@ module.exports.tests.service_validation = (test, common) => {
       const result = schema.validate(config);
 
       t.equals(result.error.details.length, 1);
-      t.equals(result.error.details[0].message, `"api.services.${service}.retries" must be larger than or equal to 0`);
+      t.equals(result.error.details[0].message, `"api.services.${service}.retries" must be greater than or equal to 0`);
 
     });
 
@@ -1052,7 +1052,7 @@ module.exports.tests.esclient_validation = (test, common) => {
     const result = schema.validate(config);
 
     t.equals(result.error.details.length, 1);
-    t.equals(result.error.details[0].message, '"esclient.requestTimeout" must be larger than or equal to 0');
+    t.equals(result.error.details[0].message, '"esclient.requestTimeout" must be greater than or equal to 0');
     t.end();
 
   });
