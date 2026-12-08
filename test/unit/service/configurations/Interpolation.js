@@ -115,6 +115,73 @@ module.exports.tests.all = (test, common) => {
 
   });
 
+  test('getParameters should send only the first name when hit.address_parts.street holds aliases', t => {
+    const configBlob = {
+      url: 'base url'
+    };
+
+    const interpolation = new Interpolation(configBlob);
+
+    const req = {
+      clean: {
+        parsed_text: {
+          housenumber: '10',
+          street: 'parsed street value'
+        }
+      }
+    };
+
+    const hit = {
+      address_parts: {
+        street: ['Bahnhofstraße', 'Bahnhof Straße', 'Bahnhofstr']
+      },
+      center_point: {
+        lat: 53.513199,
+        lon: 13.984524
+      }
+    };
+
+    t.deepEquals(interpolation.getParameters(req, hit), {
+      number: '10',
+      street: 'Bahnhofstraße',
+      lat: 53.513199,
+      lon: 13.984524
+    });
+    t.end();
+
+  });
+
+  test('getParameters should fall back to req.clean.parsed_text.street when hit.address_parts.street is an empty array', t => {
+    const configBlob = {
+      url: 'base url'
+    };
+
+    const interpolation = new Interpolation(configBlob);
+
+    const req = {
+      clean: {
+        parsed_text: {
+          housenumber: '10',
+          street: 'parsed street value'
+        }
+      }
+    };
+
+    const hit = {
+      address_parts: {
+        street: []
+      },
+      center_point: {
+        lat: 53.513199,
+        lon: 13.984524
+      }
+    };
+
+    t.equals(interpolation.getParameters(req, hit).street, 'parsed street value');
+    t.end();
+
+  });
+
   test('baseUrl ending in / should not have double /\'s return by getUrl', t => {
     const configBlob = {
       url: 'http://localhost:1234/'
