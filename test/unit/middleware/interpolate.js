@@ -262,6 +262,54 @@ module.exports.tests.success_conditions = (test, common) => {
 
   });
 
+  test('a name.default with several aliases should be named from the first alias', t => {
+    const service = (req, res, callback) => {
+      callback(null, {
+        properties: {
+          number: '10',
+          source: 'mixed',
+          lat: 53.5114404,
+          lon: 13.9882794
+        }
+      });
+    };
+
+    const logger = require('pelias-mock-logger')();
+
+    const controller = proxyquire('../../../middleware/interpolate', {
+      'pelias-logger': logger
+    })(service, () => true);
+
+    const req = {
+      clean: {
+        parsed_text: 'this is req.clean.parsed_text'
+      }
+    };
+
+    const res = {
+      data: [
+        {
+          id: 1,
+          layer: 'street',
+          name: {
+            default: ['Bahnhofstraße', 'Bahnhof Straße', 'Bahnhofstr']
+          },
+          address_parts: {
+            street: ['Bahnhofstraße', 'Bahnhof Straße', 'Bahnhofstr']
+          }
+        }
+      ]
+    };
+
+    controller(req, res, () => {
+      t.notOk(logger.hasErrorMessages(), 'there shouldn\'t be any error messages');
+      t.equals(res.data[0].match_type, 'interpolated');
+      t.equals(res.data[0].name.default, '10 Bahnhofstraße', 'name should use the first alias only');
+      t.end();
+    });
+
+  });
+
   test('results should be sorted first by address/non-address. previous ordering should otherwise be maintained via a stable sort', t => {
     const service = (req, res, callback) => {
       // results 5 and 7 will have interpolated results returned
