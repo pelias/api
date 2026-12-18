@@ -4,6 +4,7 @@ const source_mapping = require('../helper/type_mapping').source_mapping;
 const _ = require('lodash');
 const Debug = require('../helper/debug');
 const getSourceId = require('../helper/getSourceId');
+const field = require('../helper/fieldValue');
 const debugLog = new Debug('middleware:interpolate');
 
 /**
@@ -106,7 +107,9 @@ function setup(service, should_execute, interpolationConfiguration) {
         source_result.match_type = 'interpolated';
 
         // -- name --
-        source_result.name.default = `${interpolation_result.properties.number} ${source_result.name.default}`;
+        // name.default may hold several aliases (an array), build the name from the first one
+        const street_name = field.getStringValue(source_result.name.default);
+        source_result.name.default = `${interpolation_result.properties.number} ${street_name}`;
 
         // -- source --
         // lookup the lowercased source, defaulting to 'mixed' when not found

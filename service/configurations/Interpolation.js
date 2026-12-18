@@ -3,6 +3,7 @@ const _ = require('lodash');
 const Debug = require('../../helper/debug');
 const debugLog = new Debug('interpolation:request');
 const querystring = require('querystring');
+const field = require('../../helper/fieldValue');
 
 const ServiceConfiguration = require('pelias-microservice-wrapper').ServiceConfiguration;
 
@@ -14,7 +15,8 @@ class Interpolation extends ServiceConfiguration {
   getParameters(req, hit) {
     let params = {
       number: req.clean.parsed_text.housenumber,
-      street: hit.address_parts.street || req.clean.parsed_text.street,
+      // street may hold several aliases (an array), the interpolation service takes one name
+      street: field.getStringValue(hit.address_parts.street) || req.clean.parsed_text.street,
       lat: hit.center_point.lat,
       lon: hit.center_point.lon
     };
